@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dance CRM - Концепт</title>
+    
+    <!-- Загрузка Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Шрифты Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Иконки Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        /* Стиль для скроллбара (для темной темы) */
+        /* Firefox */
+        .dark {
+            scrollbar-color: #40E0D0 #0A192F;
+            scrollbar-width: thin;
+        }
+        /* Chrome, Edge, Safari */
+        .dark ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .dark ::-webkit-scrollbar-track {
+            background: #0A192F; /* brand-navy */
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #40E0D0; /* brand-teal */
+            border-radius: 3px;
+        }
+        .dark ::-webkit-scrollbar-thumb:hover {
+            background: #36c0b0;
+        }
+
+        /* Базовый стиль */
+        body {
+            font-family: 'Inter', sans-serif;
+            overscroll-behavior: none;
+        }
+        /* Убираем стрелки у input[type=number] */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+
+    <!-- Стили Tailwind @apply -->
+    <style>
+        /* .form-input БЫЛ УДАЛЕН ОТСЮДА. СТИЛИ ПРИМЕНЕНЫ НАПРЯМУЮ. */
+        .nav-link {
+            @apply flex items-center p-3 text-gray-600 dark:text-brand-gray font-medium rounded-lg hover:bg-teal-100 hover:text-teal-700 dark:hover:bg-brand-teal/10 dark:hover:text-brand-teal transition-all;
+        }
+        .nav-link.active {
+            @apply bg-teal-100 text-teal-700 font-semibold dark:bg-brand-teal/20 dark:text-brand-teal;
+        }
+        /* Стили для кнопок в модальном окне */
+        .action-btn-modal {
+             @apply flex-1 bg-teal-50 text-teal-700 border border-teal-200 p-4 rounded-lg font-semibold hover:bg-brand-teal hover:text-brand-navy transition-all duration-200 text-center justify-center dark:bg-brand-navy dark:border-brand-teal dark:text-brand-teal dark:hover:bg-brand-teal dark:hover:text-brand-navy;
+        }
+    </style>
+
+    <script>
+        // Конфигурация Tailwind с фирменными цветами
+        tailwind.config = {
+            darkMode: 'class', // Включаем 'class' стратегию
+            theme: {
+                extend: {
+                    colors: {
+                        'brand-navy': '#0A192F',
+                        'brand-teal': '#40E0D0',
+                        'brand-yellow-bright': '#FFD700', // Яркий для акцентов
+                        'brand-yellow-soft': '#FFFACD', // Пастельный для фона
+                        'brand-card': '#172A46', // Чуть светлее navy для карточек
+                        'brand-gray': '#8892B0', // Серый для текста в темной теме
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 dark:bg-brand-navy text-gray-700 dark:text-brand-gray antialiased">
+
+    <!-- 1. Страница Входа -->
+    <div id="login-page" class="min-h-screen flex items-center justify-center p-4 bg-gray-100 dark:bg-brand-navy">
+        <div class="w-full max-w-md bg-white dark:bg-brand-card p-8 rounded-2xl shadow-xl">
+            <h2 class="text-3xl font-bold text-center text-gray-900 dark:text-white mb-8">
+                Dance CRM
+            </h2>
+            <div id="login-error" class="text-red-500 text-center mb-4 hidden">Неверный логин или пароль</div>
+            <div class="space-y-6">
+                <div>
+                    <label for="login" class="block text-sm font-medium mb-2">Логин</label>
+                    <input type="text" id="login" value="owner" class="w-full bg-gray-100 border border-gray-300 text-gray-900 px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all dark:bg-brand-navy dark:border-brand-gray/30 dark:text-white">
+                </div>
+                <div>
+                    <label for="password" class="block text-sm font-medium mb-2">Пароль</label>
+                    <input type="password" id="password" value="250725" class="w-full bg-gray-100 border border-gray-300 text-gray-900 px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all dark:bg-brand-navy dark:border-brand-gray/30 dark:text-white">
+                </div>
+                <button id="login-button" class="w-full bg-brand-teal text-brand-navy font-bold text-lg p-3 rounded-full shadow-lg hover:brightness-110 transition-all duration-300">
+                    Войти
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Модальное окно выбора филиала -->
+    <div id="branch-selector-modal" class="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50 hidden backdrop-blur-sm">
+        <div class="bg-white dark:bg-brand-card p-8 rounded-2xl shadow-2xl w-full max-w-md text-center">
+            <h3 class="text-2xl font-semibold text-gray-900 dark:text-white mb-6">Где вы сегодня?</h3>
+            <div class="space-y-4">
+                <!-- Кнопки филиалов -->
+                <button class="branch-select-btn w-full bg-gray-100 dark:bg-brand-navy p-4 rounded-lg text-gray-900 dark:text-white hover:bg-brand-teal hover:text-brand-navy transition-all" data-branch="Филиал 1 (Центр)">
+                    Филиал 1 (Центр)
+                </button>
+                <button class="branch-select-btn w-full bg-gray-100 dark:bg-brand-navy p-4 rounded-lg text-gray-900 dark:text-white hover:bg-brand-teal hover:text-brand-navy transition-all" data-branch="Филиал 2 (Юг)">
+                    Филиал 2 (Юг)
+                </button>
+                <button class="branch-select-btn w-full bg-gray-100 dark:bg-brand-navy p-4 rounded-lg text-gray-900 dark:text-white hover:bg-brand-teal hover:text-brand-navy transition-all" data-branch="Все филиалы">
+                    Все филиалы
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Основное Приложение -->
+    <div id="main-app" class="flex h-screen hidden">
+        
+        <!-- 3.1. Боковая Панель -->
+        <nav class="w-20 lg:w-64 bg-white dark:bg-brand-card p-4 lg:p-6 flex flex-col justify-between transition-all duration-300 shadow-lg">
+            <div>
+                <div class="flex items-center lg:justify-start justify-center mb-12">
+                    <!-- Лого -->
+                    <span class="text-brand-teal text-3xl flex items-center justify-center h-12 w-12 bg-teal-100 dark:bg-brand-teal/10 rounded-full">
+                        <i class="fa-solid fa-person-running"></i>
+                    </span>
+                    <span class="hidden lg:block text-2xl font-bold text-gray-900 dark:text-white ml-3">DanceCRM</span>
+                </div>
+                
+                <ul class="space-y-3">
+                    <li>
+                        <a href="#" class="nav-link" data-page="home-page">
+                            <i class="fa-solid fa-house fa-fw w-8 text-center"></i>
+                            <span class="hidden lg:inline">Задачи на сегодня</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" data-page="all-clients-page">
+                            <i class="fa-solid fa-users fa-fw w-8 text-center"></i>
+                            <span class="hidden lg:inline">Все клиенты</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="nav-link" data-page="analytics-page">
+                            <i class="fa-solid fa-chart-pie fa-fw w-8 text-center"></i>
+                            <span class="hidden lg:inline">Конверсии</span>
+                        </a>
+                    </li>
+                    <li id="settings-link" class="hidden"> <!-- Только для owner -->
+                        <a href="#" class="nav-link" data-page="settings-page">
+                            <i class="fa-solid fa-gear fa-fw w-8 text-center"></i>
+                            <span class="hidden lg:inline">Настройки</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="border-t border-gray-200 dark:border-brand-gray/20 pt-4 space-y-3">
+                <!-- Переключатель Темы -->
+                <button id="theme-toggle" class="nav-link w-full">
+                    <i id="theme-icon" class="fa-solid fa-moon fa-fw w-8 text-center"></i>
+                    <span class="hidden lg:inline">Темная тема</span>
+                </button>
+
+                <!-- Выход -->
+                <a href="#" id="logout-button" class="nav-link hover:bg-red-100 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400">
+                    <i class="fa-solid fa-right-from-bracket fa-fw w-8 text-center"></i>
+                    <span class="hidden lg:inline">Выйти</span>
+                </a>
+            </div>
+        </nav>
+
+        <!-- 3.2. Основной Контент -->
+        <main class="flex-1 bg-gray-50 dark:bg-brand-navy p-6 lg:p-10 overflow-y-auto">
+
+            <!-- 3.2.1. Страница "Задачи на сегодня" -->
+            <div id="home-page" class="page-content">
+                <header class="mb-8">
+                    <h1 class="text-4xl font-bold text-gray-900 dark:text-white">Доброе утро, <span id="user-name"></span>!</h1>
+                    
+                    <!-- ИЗМЕНЕНИЕ: Разделено на 2 блока для Владельца и Админа -->
+
+                    <!-- Для Админа: Просто отображение текста -->
+                    <p id="branch-display-text" class="text-xl text-gray-600 dark:text-brand-gray hidden">
+                        Задачи для филиала: <span id="current-branch-display-text" class="font-semibold text-brand-teal"></span>
+                    </p>
+                    
+                    <!-- Для Владельца: Выпадающий список -->
+                    <div id="branch-display-select-wrapper" class="text-xl flex text-gray-600 dark:text-brand-gray items-center gap-3 hidden">
+                        <span>Задачи для филиала:</span>
+                        <select id="home-branch-selector" class="w-auto bg-gray-100 border border-gray-300 text-gray-900 px-4 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all dark:bg-brand-card dark:border-brand-gray/30 dark:text-white">
+                            <!-- Опции будут загружены JS -->
+                        </select>
+                    </div>
+                </header>
+
+                <!-- Баннер ДР -->
+                <div id="birthday-banner" class="bg-brand-yellow-soft dark:bg-brand-yellow-bright/10 border border-brand-yellow-bright/50 text-gray-900 dark:text-brand-yellow-bright p-5 rounded-xl shadow-lg mb-8 flex justify-between items-center hidden">
+                    <div>
+                        <h4 class="text-xl font-bold text-yellow-800 dark:text-brand-yellow-bright"><i class="fa-solid fa-cake-candles mr-2"></i>Сегодня день рождения!</h4>
+                        <p class="font-medium text-yellow-700 dark:text-gray-300">У <span id="birthday-name" class="font-bold"></span> сегодня праздник. Не забудьте поздравить!</p>
+                    </div>
+                    <button id="send-birthday-greeting-btn" class="bg-yellow-700 text-white dark:bg-brand-yellow-bright dark:text-brand-navy px-5 py-2 rounded-full font-semibold hover:bg-yellow-800 dark:hover:brightness-110 transition-all">
+                        Поздравить
+                    </button>
+                </div>
+
+                <!-- Список Задач -->
+                <h3 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Клиенты, требующие внимания:</h3>
+                <div id="task-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                    <!-- Карточки задач будут вставлены здесь -->
+                </div>
+            </div>
+
+            <!-- 3.2. Страница "Все клиенты" -->
+            <div id="all-clients-page" class="page-content hidden">
+                <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-8">Все клиенты</h1>
+                
+                <!-- Панель фильтров -->
+                <div class="bg-white dark:bg-brand-card p-4 rounded-xl mb-6 shadow-sm">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <input type="text" placeholder="Поиск по ФИО или телефону..." class="w-full bg-gray-100 border border-gray-300 text-gray-900 px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all dark:bg-brand-navy dark:border-brand-gray/30 dark:text-white">
+                        <select id="filter-source" class="w-full bg-gray-100 border border-gray-300 text-gray-900 px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all dark:bg-brand-navy dark:border-brand-gray/30 dark:text-white">
+                            <option value="">Все источники</option>
+                            <!-- Опции загрузятся динамически -->
+                        </select>
+                        <select class="w-full bg-gray-100 border border-gray-300 text-gray-900 px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all dark:bg-brand-navy dark:border-brand-gray/30 dark:text-white">
+                            <option value="">Все филиалы</option>
+                            <option value="center">Филиал 1 (Центр)</option>
+                            <option value="south">Филиал 2 (Юг)</option>
+                        </select>
+                        <select class="w-full bg-gray-100 border border-gray-300 text-gray-900 px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all dark:bg-brand-navy dark:border-brand-gray/30 dark:text-white">
+                            <option value="">Все направления</option>
+                            <option value="hiphop">Хип-хоп</option>
+                            <option value="contemp">Контемп</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Таблица клиентов -->
+                <!-- ИЗМЕНЕНИЕ: Добавлен overflow-x-auto для горизонтального скролла -->
+                <div class="bg-white dark:bg-brand-card rounded-xl overflow-hidden shadow-lg overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-100 dark:bg-brand-navy">
+                            <tr>
+                                <!-- ИЗМЕНЕНИЕ: Добавлен whitespace-nowrap -->
+                                <th class="p-4 text-gray-700 dark:text-white font-semibold cursor-pointer select-none whitespace-nowrap" data-sort="id">
+                                    № <span class="sort-icon"></span>
+                                </th>
+                                <!-- ИЗМЕНЕНИЕ: Добавлен whitespace-nowrap -->
+                                <th class="p-4 text-gray-700 dark:text-white font-semibold cursor-pointer select-none whitespace-nowrap" data-sort="registrationDate">
+                                    Дата регистрации <span class="sort-icon"></span>
+                                </th>
+                                <!-- ИЗМЕНЕНИЕ: Добавлен whitespace-nowrap -->
+                                <th class="p-4 text-gray-700 dark:text-white font-semibold cursor-pointer select-none whitespace-nowrap" data-sort="childName">
+                                    ФИО Ребенка <span class="sort-icon"></span>
+                                </th>
+                                <!-- ИЗМЕНЕНИЕ: Добавлен whitespace-nowrap -->
+                                <th class="p-4 text-gray-700 dark:text-white font-semibold cursor-pointer select-none whitespace-nowrap" data-sort="parentName">
+                                    ФИО Родителя <span class="sort-icon"></span>
+                                </th>
+                                <!-- ИЗМЕНЕНИЕ: Добавлен whitespace-nowrap -->
+                                <th class="p-4 text-gray-700 dark:text-white font-semibold cursor-pointer select-none whitespace-nowrap" data-sort="phone">
+                                    Телефон <span class="sort-icon"></span>
+                                </th>
+                                <!-- ИЗМЕНЕНИЕ: Добавлен whitespace-nowrap -->
+                                <th class="p-4 text-gray-700 dark:text-white font-semibold cursor-pointer select-none whitespace-nowrap" data-sort="interest">
+                                    Направление <span class="sort-icon"></span>
+                                </th>
+                                <!-- ИЗМЕНЕНИЕ: Добавлен whitespace-nowrap -->
+                                <th class="p-4 text-gray-700 dark:text-white font-semibold cursor-pointer select-none whitespace-nowrap" data-sort="nextActionDate">
+                                    След. действие <span class="sort-icon"></span>
+                                </th>
+                                <!-- ИЗМЕНЕНИЕ: Добавлен whitespace-nowrap -->
+                                <th class="p-4 text-gray-700 dark:text-white font-semibold whitespace-nowrap">
+                                    Действия
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="all-clients-table-body">
+                            <!-- Строки клиентов будут вставлены здесь -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 3.2.3. Страница "Конверсии" -->
+            <!-- ИЗМЕНЕНИЕ: Обнулены все значения в этом разделе -->
+            <div id="analytics-page" class="page-content hidden">
+                <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-8">Аналитика конверсий</h1>
+
+                <!-- Общая воронка -->
+                <div class="mb-10">
+                    <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Общая воронка</h2>
+                    <div class="bg-white dark:bg-brand-card p-6 rounded-2xl shadow-lg">
+                        <div class="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
+                            
+                            <!-- Этап 1 -->
+                            <div class="text-center">
+                                <div class="text-4xl font-bold text-gray-900 dark:text-white">0</div>
+                                <div class="text-sm text-gray-600 dark:text-brand-gray">Заявок</div>
+                            </div>
+                            
+                            <!-- Стрелка -->
+                            <div class="flex flex-col items-center text-brand-teal">
+                                <span class="font-semibold text-teal-600 dark:text-brand-teal">0%</span>
+                                <i class="fa-solid fa-arrow-right-long fa-2x my-2 md:my-0 md:mx-4"></i>
+                                <span class="text-sm text-gray-900 dark:text-white">0</span>
+                            </div>
+
+                            <!-- Этап 2 -->
+                            <div class="text-center">
+                                <div class="text-4xl font-bold text-gray-900 dark:text-white">0</div>
+                                <div class="text-sm text-gray-600 dark:text-brand-gray">Записано</div>
+                            </div>
+
+                            <!-- Стрелка -->
+                            <div class="flex flex-col items-center text-brand-teal">
+                                <span class="font-semibold text-teal-600 dark:text-brand-teal">0%</span>
+                                <i class="fa-solid fa-arrow-right-long fa-2x my-2 md:my-0 md:mx-4"></i>
+                                <span class="text-sm text-gray-900 dark:text-white">0</span>
+                            </div>
+
+                            <!-- Этап 3 -->
+                            <div class="text-center">
+                                <div class="text-4xl font-bold text-gray-900 dark:text-white">0</div>
+                                <div class="text-sm text-gray-600 dark:text-brand-gray">Пришли на пробное</div>
+                            </div>
+
+                            <!-- Стрелка -->
+                            <div class="flex flex-col items-center text-brand-teal">
+                                <span class="font-semibold text-teal-600 dark:text-brand-teal">0%</span>
+                                <i class="fa-solid fa-arrow-right-long fa-2x my-2 md:my-0 md:mx-4"></i>
+                                <span class="text-sm text-gray-900 dark:text-white">0</span>
+                            </div>
+
+                            <!-- Этап 4 -->
+                            <div class="text-center">
+                                <div class="text-4xl font-bold text-gray-900 dark:text-white">0</div>
+                                <div class="text-sm text-gray-600 dark:text-brand-gray">Купили абонемент</div>
+                            </div>
+
+                        </div>
+                        <div class="text-center mt-6 border-t border-gray-200 dark:border-brand-gray/20 pt-4">
+                            <span class="text-xl text-gray-900 dark:text-white">Общая конверсия (Заявка -> Покупка): </span>
+                            <span class="text-2xl font-bold text-yellow-700 dark:text-brand-yellow-bright">0.0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Конверсия по источникам -->
+                <div>
+                    <h2 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Конверсия по источникам</h2>
+                    <div class="bg-white dark:bg-brand-card rounded-xl overflow-hidden shadow-lg">
+                        <table class="w-full text-left">
+                            <thead class="bg-gray-100 dark:bg-brand-navy">
+                                <tr>
+                                    <th class="p-4 text-gray-700 dark:text-white font-semibold">Источник</th>
+                                    <th class="p-4 text-gray-700 dark:text-white font-semibold">Заявки</th>
+                                    <th class="p-4 text-gray-700 dark:text-white font-semibold">Записи (% / шт)</th>
+                                    <th class="p-4 text-gray-700 dark:text-white font-semibold">Пробные (% / шт)</th>
+                                    <th class="p-4 text-gray-700 dark:text-white font-semibold">Покупки (% / шт)</th>
+                                    <th class="p-4 text-gray-700 dark:text-white font-semibold">Общая конв.</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b border-gray-100 dark:border-brand-navy hover:bg-gray-50 dark:hover:bg-brand-navy/50 transition-colors">
+                                    <td class="p-4 text-gray-900 dark:text-white">Instagram</td>
+                                    <td class="p-4 text-gray-900 dark:text-white">0</td>
+                                    <td class="p-4 text-gray-900 dark:text-white"><span class="text-teal-700 dark:text-brand-teal font-medium">0%</span> / 0</td>
+                                    <td class="p-4 text-gray-900 dark:text-white"><span class="text-teal-700 dark:text-brand-teal font-medium">0%</span> / 0</td>
+                                    <td class="p-4 text-gray-900 dark:text-white"><span class="text-teal-700 dark:text-brand-teal font-medium">0%</span> / 0</td>
+                                    <td class="p-4 text-yellow-700 dark:text-brand-yellow-bright font-bold">0.0%</td>
+                                </tr>
+                                <tr class="border-b border-gray-100 dark:border-brand-navy hover:bg-gray-50 dark:hover:bg-brand-navy/50 transition-colors">
+                                    <td class="p-4 text-gray-900 dark:text-white">Поисковики</td>
+                                    <td class="p-4 text-gray-900 dark:text-white">0</td>
+                                    <td class="p-4 text-gray-900 dark:text-white"><span class="text-teal-700 dark:text-brand-teal font-medium">0%</span> / 0</td>
+                                    <td class="p-4 text-gray-900 dark:text-white"><span class="text-teal-700 dark:text-brand-teal font-medium">0%</span> / 0</td>
+                                    <td class="p-4 text-gray-900 dark:text-white"><span class="text-teal-700 dark:text-brand-teal font-medium">0%</span> / 0</td>
+                                    <td class="p-4 text-yellow-700 dark:text-brand-yellow-bright font-bold">0.0%</td>
+                                </tr>
+                                <tr class="border-b border-gray-100 dark:border-brand-navy hover:bg-gray-50 dark:hover:bg-brand-navy/50 transition-colors">
+                                    <td class="p-4 text-gray-900 dark:text-white">Рекомендации</td>
+                                    <td class="p-4 text-gray-900 dark:text-white">0</td>
+                                    <td class="p-4 text-gray-900 dark:text-white"><span class="text-teal-700 dark:text-brand-teal font-medium">0%</span> / 0</td>
+                                    <td class="p-4 text-gray-900 dark:text-white"><span class="text-teal-700 dark:text-brand-teal font-medium">0%</span> / 0</td>
+                                    <td class="p-4 text-gray-900 dark:text-white"><span class="text-teal-700 dark:text-brand-teal font-medium">0%</span> / 0</td>
+                                    <td class="p-4 text-yellow-700 dark:text-brand-yellow-bright font-bold">0.0%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <!-- / Конец раздела с обнулением -->
+
+
+            <!-- 3.2.4. Страница "Настройки" -->
+            <div id="settings-page" class="page-content hidden">
+                <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-8">Настройки</h1>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    
+                    <!-- Управление Администраторами и Филиалами -->
+                    <div class="bg-white dark:bg-brand-card p-6 rounded-2xl shadow-lg">
+                        <h3 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Администраторы</h3>
+                        <div class="space-y-3 mb-4">
+                            <div class="flex justify-between items-center bg-gray-100 dark:bg-brand-navy p-3 rounded-lg">
+                                <div>
+                                    <div class="text-gray-900 dark:text-white">Анна Иванова</div>
+                                    <div class="text-sm text-gray-600 dark:text-brand-gray">anna@dance.com</div>
+                                </div>
+                                <button class="text-red-500 hover:text-red-400 transition-all"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                            <div class="flex justify-between items-center bg-gray-100 dark:bg-brand-navy p-3 rounded-lg">
+                                <div>
+                                    <div class="text-gray-900 dark:text-white">Мария Петрова</div>
+                                    <div class="text-sm text-gray-600 dark:text-brand-gray">maria@dance.com</div>
+                                </div>
+                                <button class="text-red-500 hover:text-red-400 transition-all"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                        <button class="w-full bg-brand-teal text-brand-navy font-bold p-3 rounded-full hover:brightness-110 transition-all">
+                            <i class="fa-solid fa-plus mr-2"></i>Добавить администратора
+                        </button>
+
+                        <!-- Управление Филиалами -->
+                        <div class="mt-8 border-t border-gray-200 dark:border-brand-gray/20 pt-6">
+                            <h3 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Филиалы</h3>
+                            <div id="branches-list" class="space-y-3 mb-4">
+                                <!-- Список генерируется JS -->
+                            </div>
+                            <form id="add-branch-form" class="flex flex-col gap-3">
+                                <input type="text" id="new-branch-name" placeholder="Название филиала" class="w-full bg-gray-100 border border-gray-300 text-gray-900 px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all dark:bg-brand-navy dark:border-brand-gray/30 dark:text-white">
+                                <input type="text" id="new-branch-address" placeholder="Адрес филиала" class="w-full bg-gray-100 border border-gray-300 text-gray-900 px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all dark:bg-brand-navy dark:border-brand-gray/30 dark:text-white">
+                                <button type="submit" class="bg-brand-teal text-brand-navy font-bold p-3 rounded-xl hover:brightness-110 transition-all w-full">Добавить</button>
+                            </form>
+                        </div>
+
+                    </div>
+
+                    <!-- Шаблоны сообщений -->
+                    <div class="bg-white dark:bg-brand-card p-6 rounded-2xl shadow-lg space-y-4">
+                        <h3 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Шаблоны сообщений</h3>
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-gray-900 dark:text-white">Поздравление с ДР</label>
+                            <textarea id="template-birthday" rows="3" class="w-full bg-gray-100 border border-gray-300 text-gray-900 px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all dark:bg-brand-navy dark:border-brand-gray/30 dark:text-white"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-gray-900 dark:text-white">Запись на пробное</label>
+                            <textarea id="template-booking" rows="5" class="w-full bg-gray-100 border border-gray-300 text-gray-900 px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all dark:bg-brand-navy dark:border-brand-gray/30 dark:text-white"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2 text-gray-900 dark:text-white">После пробного</label>
+                            <textarea id="template-post-trial" rows="4" class="w-full bg-gray-100 border border-gray-300 text-gray-900 px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all dark:bg-brand-navy dark:border-brand-gray/30 dark:text-white"></textarea>
+                        </div>
+                        <button id="save-templates-btn" class="w-full bg-brand-teal text-brand-navy font-bold p-3 rounded-full hover:brightness-110 transition-all">
+                            Сохранить шаблоны
+                        </button>
+                    </div>
+
+                </div>
+
+                <!-- Новый ряд для Направлений и Источников -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
+
+                    <!-- Управление Направлениями -->
+                    <div class="bg-white dark:bg-brand-card p-6 rounded-2xl shadow-lg">
+                        <h3 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Направления</h3>
+                        <div id="interests-list" class="space-y-3 mb-4">
+                            <!-- Список генерируется JS -->
+                        </div>
+                        <form id="add-interest-form" class="flex gap-3">
+                            <input type="text" id="new-interest-name" placeholder="Название направления" class="flex-1 bg-gray-100 border border-gray-300 text-gray-900 px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all dark:bg-brand-navy dark:border-brand-gray/30 dark:text-white">
+                            <button type="submit" class="bg-brand-teal text-brand-navy font-bold p-3 rounded-xl hover:brightness-110 transition-all w-24">Добавить</button>
+                        </form>
+                    </div>
+
+                    <!-- Управление Источниками -->
+                    <div class="bg-white dark:bg-brand-card p-6 rounded-2xl shadow-lg">
+                        <h3 class="text-2xl font-semibold text-gray-900 dark:text-white mb-4">Источники</h3>
+                        <div id="sources-list" class="space-y-3 mb-4">
+                            <!-- Список генерируется JS -->
+                        </div>
+                        <form id="add-source-form" class="flex gap-3">
+                            <input type="text" id="new-source-name" placeholder="Название источника" class="flex-1 bg-gray-100 border border-gray-300 text-gray-900 px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all dark:bg-brand-navy dark:border-brand-gray/30 dark:text-white">
+                            <button type="submit" class="bg-brand-teal text-brand-navy font-bold p-3 rounded-xl hover:brightness-110 transition-all w-24">Добавить</button>
+                        </form>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </main>
+        
+        <!-- 3.3. Плавающая кнопка (FAB) -->
+        <button id="new-client-fab" class="fixed bottom-10 right-10 bg-brand-yellow-soft text-yellow-800 dark:bg-brand-yellow-bright dark:text-brand-navy w-16 h-16 rounded-full shadow-2xl flex items-center justify-center text-3xl hover:scale-110 hover:brightness-110 transition-all duration-300 transform">
+            <i class="fa-solid fa-plus"></i>
+        </button>
+
+    </div>
+
+    <!-- 4. Модальное окно Клиента (Новый / Редактирование) -->
+    <div id="client-modal" class="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-40 hidden backdrop-blur-sm">
+        <div class="bg-white dark:bg-brand-card p-8 rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 id="client-modal-title" class="text-3xl font-bold text-gray-900 dark:text-white">Новый клиент</h3>
+                <button id="close-client-modal" class="text-gray-500 dark:text-brand-gray text-2xl hover:text-gray-900 dark:hover:text-white">&times;</button>
+            </div>
+            
+            <form id="client-form" class="space-y-6">
+                <input type="hidden" id="client-id">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+                    
+                    <!-- Левая колонка -->
+                    <div class="space-y-4">
+                        <div class="flex items-center space-x-2">
+                             <span class="bg-gray-100 dark:bg-brand-navy text-teal-700 dark:text-brand-teal font-bold px-3 py-1 rounded-full text-sm">№ <span id="client-id-display">101</span></span>
+                             <h4 class="text-xl text-gray-900 dark:text-white font-semibold">Персональные данные</h4>
+                        </div>
+                        <!-- ИЗМЕНЕНИЕ: Поле для даты регистрации -->
+                        <div class="text-sm text-gray-600 dark:text-brand-gray -mt-2 hidden">
+                            Зарегистрирован: <span id="client-reg-date-display">12.11.2025</span>
+                        </div>
+                        <div>
+                            <label for="parent-name" class="block text-sm font-medium mb-1">ФИО Родителя</label>
+                            <input type="text" id="parent-name" class="w-full bg-gray-100 border border-gray-300 text-gray-900 px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all dark:bg-brand-navy dark:border-brand-gray/30 dark:text-white">
+                        </div>
+                        <div>
+                            <label for="child-name" class="block text-sm font-medium mb-1">ФИО Ребенка</label>
+                            <input type="text" id="child-name" class="w-full bg-gray-100 border border-gray-300 text-gray-900 px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all dark:bg-brand-navy dark:border-brand-gray/30 dark:text-white">
+                        </div>
+                        <div>
+                            <label for="phone" class="block text-sm font-medium mb-1">Телефон</label>
+                            <input type="tel" id="phone" class="w-full bg-gray-100 border border-gray-300 text-gray-900 px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all dark:bg-brand-navy dark:border-brand-gray/30 dark:text-white" placeholder="+7 (999) 123-45-67">
+                        </div>
+                        <div>
+                            <label for="dob" class="block text-sm font-medium mb-1">Дата рождения ребенка</label>
+                            <input type="date" id="dob" class="w-full bg-gray-100 border border-gray-300 text-gray-900 px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all dark:bg-brand-navy dark:border-brand-gray/30 dark:text-white" style="color-scheme: dark;">
+                        </div>
+                        <div>
+                            <label for="social-link" class="block text-sm font-medium mb-1">Ссылка на соцсеть</label>
+                            <input type="text" id="social-link" class="w-full bg-gray-100 border border-gray-300 text-gray-900 px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all dark:bg-brand-navy dark:border-brand-gray/30 dark:text-white" placeholder="vk.com/example">
+                        </div>
+                    </div>
+
+                    <!-- Правая колонка -->
+                    <div class="space-y-4">
+                        <h4 class="text-xl text-gray-900 dark:text-white font-semibold pt-1">Административные данные</h4>
+                         <div>
+                            <label for="source" class="block text-sm font-medium mb-1">Источник</label>
+                            <!-- ИЗМЕНЕНИЕ: flex-контейнер для select и кнопки + -->
+                            <div class="flex items-center gap-2">
+                                <select id="source" class="flex-1 w-full bg-gray-100 border border-gray-300 text-gray-900 px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all dark:bg-brand-navy dark:border-brand-gray/30 dark:text-white">
+                                    <!-- Опции загрузятся динамически -->
+                                </select>
+                                <button type="button" id="open-new-source-input" class="flex-none h-12 w-12 bg-gray-200 dark:bg-brand-navy text-gray-700 dark:text-brand-gray rounded-xl hover:bg-gray-300 dark:hover:bg-brand-gray/30 transition-all">
+                                    <i class="fa-solid fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <!-- ИЗМЕНЕНИЕ: Поле для добавления нового источника -->
+                        <div id="new-source-input-wrapper" class="hidden p-4 bg-gray-100 dark:bg-brand-navy rounded-lg">
+                           <label for="new-source-input" class="block text-sm font-medium mb-2">Название нового источника</label>
+                           <div class="flex gap-2">
+                               <input type="text" id="new-source-input" class="flex-1 w-full bg-white border border-gray-300 text-gray-900 px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all dark:bg-brand-navy dark:border-brand-gray/30 dark:text-white" placeholder="Например: '2GIS'">
+                               <button type="button" id="add-new-source-btn" class="w-28 bg-brand-teal text-brand-navy font-bold p-3 rounded-xl hover:brightness-110 transition-all">Добавить</button>
+                           </div>
+                        </div>
+                         <div>
+                            <label for="branch" class="block text-sm font-medium mb-1">Филиал</label>
+                            <select id="branch" class="w-full bg-gray-100 border border-gray-300 text-gray-900 px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all dark:bg-brand-navy dark:border-brand-gray/30 dark:text-white">
+                                <option value="center">Филиал 1 (Центр)</option>
+                                <option value="south">Филиал 2 (Юг)</option>
+                            </select>
+                        </div>
+                         <div>
+                            <label for="interest" class="block text-sm font-medium mb-1">Направление</label>
+                            <select id="interest" class="w-full bg-gray-100 border border-gray-300 text-gray-900 px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all dark:bg-brand-navy dark:border-brand-gray/30 dark:text-white">
+                                <option value="hiphop">Хип-хоп</option>
+                                <option value="contemp">Контемп</option>
+                                <option value="breakdance">Брейк-данс</option>
+                                <option value="jazz-funk">Jazz-Funk</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="next-action-date" class="block text-sm font-medium mb-1">Дата следующего действия</label>
+                            <input type="date" id="next-action-date" class="w-full bg-gray-100 border border-gray-300 text-gray-900 px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all dark:bg-brand-navy dark:border-brand-gray/30 dark:text-white" style="color-scheme: dark;">
+                        </div>
+                         <div>
+                            <label for="notes" class="block text-sm font-medium mb-1">Заметки</label>
+                            <textarea id="notes" rows="3" class="w-full bg-gray-100 border border-gray-300 text-gray-900 px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all dark:bg-brand-navy dark:border-brand-gray/30 dark:text-white" placeholder="Например: 'Ребенок стесняется, нужен особый подход'"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Кнопки выбора след. шага (Устарело, но оставим для возможного быстрого редактирования) -->
+                <div class="border-t border-gray-200 dark:border-brand-gray/20 pt-6 mt-6 hidden">
+                    <h4 class="text-xl text-gray-900 dark:text-white font-semibold mb-4">Следующая задача</h4>
+                    <div class="flex flex-wrap gap-4">
+                        <button type="button" class="action-btn-modal" data-task="book">
+                            <i class="fa-solid fa-calendar-check mr-2"></i>Записать на пробное
+                        </button>
+                        <button type="button" class="action-btn-modal" data-task="trial">
+                            <i class="fa-solid fa-person-running mr-2"></i>Пробное проведено
+                        </button>
+                         <button type="button" class="action-btn-modal" data-task="sold">
+                            <i class="fa-solid fa-star mr-2"></i>Продать абонемент
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Сохранение / Удаление -->
+                <div class="flex justify-end mt-8">
+                    <button type="button" id="delete-client-btn" class="text-red-500 font-medium px-6 py-3 rounded-full hover:bg-red-100 dark:hover:bg-red-500/10 transition-all mr-4">
+                        Удалить
+                    </button>
+                    <button type="submit" id="save-client-btn" class="bg-brand-teal text-brand-navy font-bold text-lg px-8 py-3 rounded-full shadow-lg hover:brightness-110 transition-all duration-300">
+                        Сохранить
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. Модальное окно Шаблона Сообщения -->
+    <div id="message-template-modal" class="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50 hidden backdrop-blur-sm">
+        <div class="bg-white dark:bg-brand-card p-8 rounded-2xl shadow-2xl w-full max-w-2xl">
+            <div class="flex justify-between items-center mb-6">
+                <h3 id="message-modal-title" class="text-2xl font-bold text-gray-900 dark:text-white">Отправить сообщение</h3>
+                <button id="close-message-modal" class="text-gray-500 dark:text-brand-gray text-2xl hover:text-gray-900 dark:hover:text-white">&times;</button>
+            </div>
+            <textarea id="message-template-content" rows="10" class="w-full bg-gray-100 border border-gray-300 text-gray-900 px-4 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-teal transition-all dark:bg-brand-navy dark:border-brand-gray/30 dark:text-white w-full"></textarea>
+            <div class="flex justify-end mt-6">
+                <button id="send-whatsapp-btn" class="bg-green-500 text-white font-bold text-lg px-8 py-3 rounded-full shadow-lg hover:bg-green-600 transition-all duration-300 flex items-center">
+                    <i class="fa-brands fa-whatsapp mr-3"></i>Отправить по WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 
+    ================================================================================
+    (c) Jony Ive - Concept Logic
+    ================================================================================
+    -->
+
+    <script>
+        // --- Моковые данные ---
+        
+        // Шаблоны
+        let templates = {
+            birthday: "Здравствуйте, {parentName}! 🥳\n\nПоздравляем {childName} с Днем Рождения! Желаем творческих успехов, здоровья и ярких эмоций. \n\nС любовью, Ваша студия танцев!",
+            booking: "Здравствуйте, {parentName}!\n\nЗаписали {childName} на пробное занятие:\n\nНаправление: {interest}\nДата и время: {trialDate} в {trialTime}\nАдрес: {branchAddress}\n\nПожалуйста, возьмите с собой удобную форму и сменную обувь. Ждем вас!",
+            postTrial: "Здравствуйте, {parentName}!\n\nКак впечатления {childName} после пробного занятия? \n\nБудем рады видеть вас в нашей команде! У нас есть специальное предложение для новичков - скидка 15% на первый абонемент при покупке в течение 3 дней. \n\nОстались ли у вас вопросы?"
+        };
+
+        // Клиенты
+        // ИЗМЕНЕНИЕ: Массив клиентов очищен
+        let clients = [];
+
+        // Адреса филиалов
+        const branchAddresses = {
+            center: "г. Москва, ул. Тверская, 10, 3 этаж",
+            south: "г. Москва, ул. Ленинский проспект, 55"
+        };
+
+        // --- ИЗМЕНЕНИЕ: Глобальные списки для Настроек ---
+        let mockSources = [
+            { id: 'instagram', name: 'Instagram' },
+            { id: 'search', name: 'Поисковики' },
+            { id: 'recommend', name: 'Рекомендация' }
+        ];
+
+        let mockInterests = [
+            { id: 'hiphop', name: 'Хип-хоп' },
+            { id: 'contemp', name: 'Контемп' },
+            { id: 'breakdance', name: 'Брейк-данс' },
+            { id: 'jazz-funk', name: 'Jazz-Funk' }
+        ];
+
+        let mockBranches = [
+            { id: 'center', name: 'Филиал 1 (Центр)', address: 'г. Москва, ул. Тверская, 10, 3 этаж' },
+            { id: 'south', name: 'Филиал 2 (Юг)', address: 'г. Москва, ул. Ленинский проспект, 55' }
+        ];
+
+        
+        // --- Глобальное состояние ---
+        let currentUser = null; // { login: 'owner', role: 'owner' }
+        let currentBranch = 'all';
+
+        // ИЗМЕНЕНИЕ: Глобальное состояние для сортировки
+        let currentSortColumn = 'id';
+        let currentSortDirection = 'asc';
+
+        // --- DOM Элементы ---
+        const loginPage = document.getElementById('login-page');
+        const loginButton = document.getElementById('login-button');
+        const loginError = document.getElementById('login-error');
+        const loginInput = document.getElementById('login');
+        const passwordInput = document.getElementById('password');
+        
+        const branchModal = document.getElementById('branch-selector-modal');
+        
+        const mainApp = document.getElementById('main-app');
+        const sidebarLinks = document.querySelectorAll('.nav-link');
+        const pages = document.querySelectorAll('.page-content');
+        const settingsLink = document.getElementById('settings-link');
+        const logoutButton = document.getElementById('logout-button');
+        
+        const userNameDisplay = document.getElementById('user-name');
+        // const branchDisplay = document.getElementById('current-branch-display'); // <-- Удалено
+        
+        // ИЗМЕНЕНИЕ: Новые DOM-элементы для селектора филиала
+        const branchDisplayText = document.getElementById('branch-display-text');
+        const currentBranchDisplayText = document.getElementById('current-branch-display-text');
+        const branchDisplaySelectWrapper = document.getElementById('branch-display-select-wrapper');
+        const homeBranchSelector = document.getElementById('home-branch-selector');
+
+        const birthdayBanner = document.getElementById('birthday-banner');
+        const birthdayName = document.getElementById('birthday-name');
+        const sendBirthdayBtn = document.getElementById('send-birthday-greeting-btn');
+        const taskList = document.getElementById('task-list');
+        
+        const allClientsTableBody = document.getElementById('all-clients-table-body');
+        
+        const newClientFab = document.getElementById('new-client-fab');
+        const clientModal = document.getElementById('client-modal');
+        const closeClientModalBtn = document.getElementById('close-client-modal');
+        const clientModalTitle = document.getElementById('client-modal-title');
+        const clientForm = document.getElementById('client-form');
+        const clientIdInput = document.getElementById('client-id');
+        const clientIdDisplay = document.getElementById('client-id-display');
+        const deleteClientBtn = document.getElementById('delete-client-btn');
+        
+        const messageModal = document.getElementById('message-template-modal');
+        const messageModalTitle = document.getElementById('message-modal-title');
+        const messageModalContent = document.getElementById('message-template-content');
+        const closeMessageModalBtn = document.getElementById('close-message-modal');
+        const sendWhatsAppBtn = document.getElementById('send-whatsapp-btn');
+
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        const themeLabel = themeToggle.querySelector('span');
+
+        // --- Функции ---
+
+        // ИЗМЕНЕНИЕ: Объект `stages` вынесен в эту область, чтобы быть доступным для всех функций
+        const stages = {
+            'lead': { 
+                label: 'Новая заявка', 
+                icon: 'fa-lightbulb', 
+                color: 'yellow',
+                btnText: 'Записать на пробное',
+                btnIcon: 'fa-calendar-check',
+                btnAction: 'book'
+            },
+            'booked': { 
+                label: 'Записан на пробное', 
+                icon: 'fa-calendar-check',
+                color: 'teal',
+                btnText: 'Пробное (проведено)',
+                btnIcon: 'fa-person-running',
+                btnAction: 'trial'
+            },
+            'trial': { 
+                label: 'Был на пробном', 
+                icon: 'fa-person-running',
+                color: 'blue',
+                btnText: 'Продать абонемент',
+                btnIcon: 'fa-star',
+                btnAction: 'sold'
+            }
+        };
+
+        // Управление темой
+        function setAppTheme(theme) {
+            if (theme === 'dark') {
+                document.documentElement.classList.add('dark');
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+                if(themeLabel) themeLabel.textContent = 'Светлая тема';
+                localStorage.theme = 'dark';
+            } else {
+                document.documentElement.classList.remove('dark');
+                themeIcon.classList.add('fa-moon');
+                themeIcon.classList.remove('fa-sun');
+                if(themeLabel) themeLabel.textContent = 'Темная тема';
+                localStorage.theme = 'light';
+            }
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.contains('dark');
+            setAppTheme(isDark ? 'light' : 'dark');
+        });
+
+        // Функция для форматирования даты (гггг-мм-дд -> дд.мм.гггг)
+        function formatDate(dateString) {
+            if (!dateString) return "Не указана";
+            const [year, month, day] = dateString.split('-');
+            return `${day}.${month}.${year}`;
+        }
+        
+        // Функция для получения сегодняшней даты в формате гггг-мм-дд
+        function getDemoTodayDate() {
+            // ДЛЯ ДЕМОНСТРАЦИИ: используем 12 ноября 2025
+            return '2025-11-12';
+            // return new Date().toISOString().split('T')[0];
+        }
+
+        // ИЗМЕНЕНИЕ: Новая функция для РЕАЛЬНОЙ сегодняшней даты
+        function getRealTodayDate() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        // --- ИЗМЕНЕНИЕ: Функции для сортировки таблицы ---
+
+        function sortClients() {
+            clients.sort((a, b) => {
+                const aValue = a[currentSortColumn];
+                const bValue = b[currentSortColumn];
+
+                let comparison = 0;
+
+                // Сравнение в зависимости от типа данных
+                if (typeof aValue === 'number' && typeof bValue === 'number') {
+                    comparison = aValue - bValue;
+                } else if (aValue === null || aValue === undefined || aValue === "") {
+                    comparison = 1; // nulls/empty to the end
+                } else if (bValue === null || bValue === undefined || bValue === "") {
+                    comparison = -1; // nulls/empty to the end
+                } else {
+                    // Используем `ru` (русский) для корректной сортировки ФИО и дат
+                    comparison = aValue.toString().localeCompare(bValue.toString(), 'ru');
+                }
+                
+                // Учитываем направление
+                return currentSortDirection === 'asc' ? comparison : -comparison;
+            });
+        }
+
+        function updateSortIcons() {
+            const headers = document.querySelectorAll('#all-clients-page th[data-sort]');
+            headers.forEach(header => {
+                const iconSpan = header.querySelector('.sort-icon');
+                if (!iconSpan) return;
+
+                iconSpan.innerHTML = ''; // Очистить все
+                if (header.dataset.sort === currentSortColumn) {
+                    const iconClass = currentSortDirection === 'asc' ? 'fa-solid fa-sort-up' : 'fa-solid fa-sort-down';
+                    iconSpan.innerHTML = ` <i class="${iconClass} text-brand-teal ml-1"></i>`;
+                }
+            });
+        }
+
+        function initializeSortableHeaders() {
+            const headers = document.querySelectorAll('#all-clients-page th[data-sort]');
+            headers.forEach(header => {
+                header.addEventListener('click', () => {
+                    const sortKey = header.dataset.sort;
+                    
+                    if (currentSortColumn === sortKey) {
+                        // Меняем направление
+                        currentSortDirection = currentSortDirection === 'asc' ? 'desc' : 'asc';
+                    } else {
+                        // Новая колонка
+                        currentSortColumn = sortKey;
+                        currentSortDirection = 'asc';
+                    }
+                    
+                    // Перерисовываем таблицу (которая сама себя отсортирует)
+                    renderAllClients();
+                    // Обновляем иконки
+                    updateSortIcons();
+                });
+            });
+        }
+
+        // --- ИЗМЕНЕНИЕ: Функции для динамического заполнения ---
+
+        // ИЗМЕНЕНИЕ: Новая функция для заполнения селектора филиалов на главной
+        function populateHomeBranchSelector() {
+            const selector = document.getElementById('home-branch-selector');
+            if (!selector) return;
+            selector.innerHTML = ''; // Очистка
+            
+            // Добавить "Все филиалы"
+            const allOption = document.createElement('option');
+            allOption.value = 'all';
+            allOption.textContent = 'Все филиалы';
+            selector.appendChild(allOption);
+
+            // Добавить из моковых данных
+            mockBranches.forEach(branch => {
+                const option = document.createElement('option');
+                option.value = branch.id;
+                option.textContent = branch.name;
+                selector.appendChild(option);
+            });
+        }
+
+        // Заполнение выпадающих списков Источников
+        function populateSourceDropdowns(selectedId = null) {
+            const dropdowns = [
+                document.getElementById('source'),
+                document.getElementById('filter-source')
+            ];
+
+            dropdowns.forEach(dropdown => {
+                if (!dropdown) return;
+
+                // Сохраняем текущее значение, если оно есть (для selectedId)
+                const currentValue = dropdown.value;
+
+                // Сохраняем первый элемент (напр. "Все источники")
+                let firstOption = dropdown.querySelector('option');
+                if (dropdown.id === 'source') {
+                    firstOption = null; // В анкете клиента не нужен "Все источники"
+                }
+                
+                dropdown.innerHTML = ''; // Очистка
+                
+                if (firstOption) {
+                    dropdown.appendChild(firstOption);
+                }
+
+                // Добавляем из глобального списка
+                mockSources.forEach(source => {
+                    const option = document.createElement('option');
+                    option.value = source.id;
+                    option.textContent = source.name;
+                    dropdown.appendChild(option);
+                });
+
+                // Восстанавливаем/устанавливаем значение
+                if (selectedId) {
+                    dropdown.value = selectedId;
+                } else if (currentValue) {
+                    dropdown.value = currentValue;
+                }
+            });
+        }
+
+        // Рендеринг списков в Настройках
+        function renderSettingsLists() {
+            const branchesList = document.getElementById('branches-list');
+            const interestsList = document.getElementById('interests-list');
+            const sourcesList = document.getElementById('sources-list');
+
+            if (branchesList) {
+                branchesList.innerHTML = '';
+                mockBranches.forEach(branch => {
+                    branchesList.insertAdjacentHTML('beforeend', `
+                        <div class="flex justify-between items-center bg-gray-100 dark:bg-brand-navy p-3 rounded-lg">
+                            <div>
+                                <div class="text-gray-900 dark:text-white">${branch.name}</div>
+                                <div class="text-sm text-gray-600 dark:text-brand-gray">${branch.address}</div>
+                            </div>
+                            <button class="delete-branch-btn text-red-500 hover:text-red-400 transition-all" data-id="${branch.id}"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    `);
+                });
+            }
+
+            if (interestsList) {
+                interestsList.innerHTML = '';
+                mockInterests.forEach(interest => {
+                    interestsList.insertAdjacentHTML('beforeend', `
+                        <div class="flex justify-between items-center bg-gray-100 dark:bg-brand-navy p-3 rounded-lg">
+                            <span class="text-gray-900 dark:text-white">${interest.name}</span>
+                            <button class="delete-interest-btn text-red-500 hover:text-red-400 transition-all" data-id="${interest.id}"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    `);
+                });
+            }
+
+            if (sourcesList) {
+                sourcesList.innerHTML = '';
+                mockSources.forEach(source => {
+                    sourcesList.insertAdjacentHTML('beforeend', `
+                        <div class="flex justify-between items-center bg-gray-100 dark:bg-brand-navy p-3 rounded-lg">
+                            <span class="text-gray-900 dark:text-white">${source.name}</span>
+                            <button class="delete-source-btn text-red-500 hover:text-red-400 transition-all" data-id="${source.id}"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    `);
+                });
+            }
+        }
+        // --------------------------------------------------
+
+
+        // Переключение страниц
+        function showPage(pageId) {
+            // null check (из-за theme-toggle)
+            const pageElement = document.getElementById(pageId);
+            if (!pageElement) return;
+
+            pages.forEach(page => page.classList.add('hidden'));
+            pageElement.classList.remove('hidden');
+            
+            sidebarLinks.forEach(link => {
+                if (link.dataset.page === pageId) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+            
+            // Загрузка данных при переключении
+            if (pageId === 'home-page') renderDashboard();
+            if (pageId === 'all-clients-page') renderAllClients();
+            if (pageId === 'settings-page') {
+                loadTemplates();
+                renderSettingsLists(); // ИЗМЕНЕНИЕ: Рендерим списки при заходе в Настройки
+            }
+        }
+
+        // Логика входа
+        loginButton.addEventListener('click', () => {
+            const login = loginInput.value;
+            const password = passwordInput.value;
+            
+            if (login === 'owner' && password === '250725') {
+                currentUser = { login: 'owner', role: 'owner', name: 'Владелец' };
+                settingsLink.classList.remove('hidden');
+                loginPage.classList.add('hidden');
+                mainApp.classList.remove('hidden');
+                userNameDisplay.textContent = currentUser.name;
+                currentBranch = 'all'; // Владелец видит все по умолчанию
+                
+                // ИЗМЕНЕНИЕ: Показать селектор для Владельца
+                branchDisplaySelectWrapper.classList.remove('hidden');
+                branchDisplayText.classList.add('hidden');
+                populateHomeBranchSelector(); // Заполнить
+                homeBranchSelector.value = 'all'; // Установить по умолчанию
+
+                showPage('home-page');
+            } else if (login === 'admin' && password === 'admin123') { // Пример админа
+                currentUser = { login: 'admin', role: 'admin', name: 'Анна' };
+                settingsLink.classList.add('hidden');
+                loginPage.classList.add('hidden');
+                branchModal.classList.remove('hidden'); // Показать выбор филиала
+                userNameDisplay.textContent = currentUser.name;
+
+                // ИЗМЕНЕНИЕ: Показать текст для Админа
+                branchDisplaySelectWrapper.classList.add('hidden');
+                branchDisplayText.classList.remove('hidden');
+                // (Текст будет установлен при выборе в модальном окне)
+            } else {
+                loginError.classList.remove('hidden');
+            }
+        });
+
+        // Выбор филиала
+        branchModal.addEventListener('click', (e) => {
+            if (e.target.classList.contains('branch-select-btn')) {
+                const branchName = e.target.dataset.branch;
+                if (branchName === 'Филиал 1 (Центр)') {
+                    currentBranch = 'center';
+                } else if (branchName === 'Филиал 2 (Юг)') {
+                    currentBranch = 'south';
+                } else {
+                    currentBranch = 'all';
+                }
+                
+                // branchDisplay.textContent = branchName; // <-- Старая строка
+                currentBranchDisplayText.textContent = branchName; // <-- ИЗМЕНЕНИЕ
+                
+                branchModal.classList.add('hidden');
+                mainApp.classList.remove('hidden');
+                showPage('home-page');
+            }
+        });
+
+
+        // Выход
+        logoutButton.addEventListener('click', (e) => {
+            e.preventDefault();
+            currentUser = null;
+            mainApp.classList.add('hidden');
+            loginPage.classList.remove('hidden');
+            loginError.classList.add('hidden');
+            passwordInput.value = '';
+        });
+
+        // Навигация по страницам
+        sidebarLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                // Проверяем, что это не кнопка выхода или темы
+                if (link.dataset.page) {
+                    showPage(link.dataset.page);
+                }
+            });
+        });
+
+        // --- Рендеринг (Отрисовка) ---
+
+        // Рендеринг дашборда (Задачи на сегодня)
+        function renderDashboard() {
+            taskList.innerHTML = ''; // Очистка
+            birthdayBanner.classList.add('hidden');
+            const today = getDemoTodayDate();
+            let tasksFound = false;
+
+            clients.forEach(client => {
+                // 1. Проверка Дней Рождения
+                if (client.dob.endsWith(today.substring(5))) {
+                    birthdayBanner.classList.remove('hidden');
+                    birthdayName.textContent = client.childName;
+                    sendBirthdayBtn.dataset.clientId = client.id;
+                }
+                
+                // 2. Проверка Задач
+                const branchMatch = currentBranch === 'all' || client.branch === currentBranch;
+
+                // Показываем всех, кто НЕ 'sold' И дата действия сегодня
+                if (client.stage !== 'sold' && client.nextActionDate === today && branchMatch) {
+                    tasksFound = true;
+                    taskList.insertAdjacentHTML('beforeend', createTaskCard(client));
+                }
+            });
+
+            if (!tasksFound) {
+                taskList.innerHTML = `<div class="bg-white dark:bg-brand-card p-6 rounded-xl text-center md:col-span-2 xl:col-span-3 shadow-sm"><i class="fa-solid fa-check-circle text-brand-teal mr-2"></i>На сегодня задач нет. Отличная работа!</div>`;
+            }
+        }
+
+        // Создание карточки задачи
+        function createTaskCard(client) {
+            // Определение этапа и кнопки
+            // const stages = { ... }; // <-- ИЗМЕНЕНИЕ: Этот объект был вынесен выше
+            
+            const stage = stages[client.stage] || stages['lead'];
+            
+            // Цвета для светлой темы
+            const colorsLight = {
+                yellow: 'bg-yellow-100 text-yellow-800',
+                teal: 'bg-teal-100 text-teal-800',
+                blue: 'bg-blue-100 text-blue-800'
+            };
+            // Цвета для темной темы
+             const colorsDark = {
+                 yellow: 'bg-brand-yellow-bright/10 text-brand-yellow-bright',
+                 teal: 'bg-brand-teal/10 text-brand-teal',
+                 blue: 'bg-blue-500/10 text-blue-400'
+            };
+
+            // Стили для кнопок действий
+            // ИЗМЕНЕНИЕ: Убрана w-16 для edit-client-btn, кнопка теперь на всю ширину
+            const stageBtnStyle = `w-full bg-brand-teal text-brand-navy font-bold p-3 rounded-lg shadow hover:brightness-110 transition-all flex items-center justify-center`;
+            
+            return `
+            <div class="bg-white dark:bg-brand-card p-6 rounded-2xl shadow-lg flex flex-col justify-between space-y-4">
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm font-medium ${colorsLight[stage.color]} dark:${colorsDark[stage.color]} px-3 py-1 rounded-full">
+                            <i class="fa-solid ${stage.icon} mr-1.5"></i>
+                            ${stage.label}
+                        </span>
+                        <span class="text-xs text-gray-500 dark:text-brand-gray">№${client.id}</span>
+                    </div>
+                    <h4 class="text-2xl font-bold text-gray-900 dark:text-white">${client.childName}</h4>
+                    <p class="text-gray-600 dark:text-brand-gray">Родитель: ${client.parentName}</p>
+                    <p class="text-gray-900 dark:text-white font-medium my-2">${client.phone}</p>
+                    <div class="flex space-x-3 my-3">
+                        <a href="tel:${client.phone}" class="h-10 w-10 flex items-center justify-center bg-gray-100 dark:bg-brand-navy rounded-full text-gray-600 dark:text-brand-gray hover:text-brand-teal transition-all"><i class="fa-solid fa-phone"></i></a>
+                        <a href="https://wa.me/${client.phone.replace(/[^0-9]/g, '')}" target="_blank" class="h-10 w-10 flex items-center justify-center bg-gray-100 dark:bg-brand-navy rounded-full text-gray-600 dark:text-brand-gray hover:text-green-500 transition-all"><i class="fa-brands fa-whatsapp"></i></a>
+                        <a href="tg://resolve?domain=${client.socialLink.replace('t.me/', '')}" target="_blank" class="h-10 w-10 flex items-center justify-center bg-gray-100 dark:bg-brand-navy rounded-full text-gray-600 dark:text-brand-gray hover:text-blue-500 transition-all"><i class="fa-brands fa-telegram"></i></a>
+                    </div>
+                    <p class="text-sm bg-gray-100 dark:bg-brand-navy p-3 rounded-lg italic text-gray-700 dark:text-brand-gray">${client.notes || 'Заметок нет.'}</p>
+                </div>
+                
+                <!-- ИЗМЕНЕНИЕ: Убрана кнопка редактирования -->
+                <div class="flex gap-3">
+                    <button class="stage-action-btn ${stageBtnStyle}" data-action="${stage.btnAction}" data-client-id="${client.id}">
+                        <i class="fa-solid ${stage.btnIcon} mr-2"></i>
+                        ${stage.btnText}
+                    </button>
+                </div>
+            </div>
+            `;
+        }
+        
+        // Рендеринг таблицы "Все клиенты"
+        function renderAllClients() {
+            // ИЗМЕНЕНИЕ: Сортируем данные *перед* рендерингом
+            sortClients();
+            
+            // TODO: Добавить логику фильтрации
+            allClientsTableBody.innerHTML = '';
+            clients.forEach(client => {
+
+                // ИЗМЕНЕНИЕ: Генерируем кнопку/статус для следующего этапа
+                let stageButtonHtml = '';
+                if (client.stage === 'sold') {
+                    stageButtonHtml = `<span class="text-sm font-medium text-green-600 dark:text-green-400">Продано</span>`;
+                } else {
+                    // stages['lead'], stages['booked'], stages['trial']
+                    const stageInfo = stages[client.stage]; // Получаем инфо о ТЕКУЩЕМ этапе, чтобы знать СЛЕДУЮЩЕЕ действие
+                    if (stageInfo) { 
+                         stageButtonHtml = `
+                            <button class="stage-action-btn text-xs font-medium bg-brand-teal text-brand-navy px-2 py-1 rounded-full hover:brightness-110" data-action="${stageInfo.btnAction}" data-client-id="${client.id}">
+                                <i class="fa-solid ${stageInfo.btnIcon} mr-1"></i>
+                                ${stageInfo.btnText}
+                            </button>
+                        `;
+                    }
+                }
+
+
+                allClientsTableBody.insertAdjacentHTML('beforeend', `
+                <tr class="border-b border-gray-100 dark:border-brand-navy hover:bg-gray-50 dark:hover:bg-brand-navy/50 transition-colors">
+                    <!-- ИЗМЕНЕНИЕ: Добавлен whitespace-nowrap ко всем ячейкам -->
+                    <td class="p-4 text-gray-900 dark:text-white whitespace-nowrap">${client.id}</td>
+                    <td class="p-4 text-gray-600 dark:text-brand-gray whitespace-nowrap">${formatDate(client.registrationDate)}</td>
+                    <td class="p-4 text-gray-900 dark:text-white font-medium whitespace-nowrap">${client.childName}</td>
+                    <td class="p-4 text-gray-600 dark:text-brand-gray whitespace-nowrap">${client.parentName}</td>
+                    <td class="p-4 text-gray-600 dark:text-brand-gray whitespace-nowrap">${client.phone}</td>
+                    <td class="p-4 text-gray-600 dark:text-brand-gray whitespace-nowrap">${client.interest}</td>
+                    <td class="p-4 text-gray-600 dark:text-brand-gray whitespace-nowrap">${formatDate(client.nextActionDate)}</td>
+                    <td class="p-4 whitespace-nowrap text-center">
+                        <!-- ИЗМЕНЕНИЕ: Убрана кнопка "Открыть" -->
+                        ${stageButtonHtml}
+                    </td>
+                </tr>
+                `);
+            });
+        }
+        
+        // --- Логика Модальных Окон ---
+        
+        // Открыть Нового клиента
+        newClientFab.addEventListener('click', () => {
+            clientModalTitle.textContent = 'Новый клиент';
+            clientForm.reset();
+            clientIdInput.value = '';
+            clientIdDisplay.textContent = (clients.length > 0 ? Math.max(...clients.map(c => c.id)) : 100) + 1; // ИЗМЕНЕНИЕ: Безопасный ID
+            deleteClientBtn.classList.add('hidden');
+            
+            // ИЗМЕНЕНИЕ: Скрыть дату регистрации для нового
+            document.getElementById('client-reg-date-display').parentElement.classList.add('hidden');
+
+            // Скрыть поле "Другой источник"
+            document.getElementById('new-source-input-wrapper').classList.add('hidden');
+            document.getElementById('new-source-input').value = '';
+
+            clientModal.classList.remove('hidden');
+        });
+
+        // Открыть Редактирование клиента
+        // ИЗМЕНЕНИЕ: Этот обработчик теперь ОБЯЗАТЕЛЕН, т.к. кнопка "Открыть" удалена
+        // Мы НЕ МОЖЕМ редактировать клиента, нажав на кнопку "Открыть", т.к. ее нет.
+        // Оставим эту логику, если пользователь захочет ее вернуть.
+        document.body.addEventListener('click', (e) => {
+            // 1. Кнопка Редактировать (ЛОГИКА ОСТАВЛЕНА, НО КНОПОК НЕТ)
+            const editBtn = e.target.closest('.edit-client-btn');
+            if (editBtn) {
+                const clientId = parseInt(editBtn.dataset.clientId);
+                const client = clients.find(c => c.id === clientId);
+                if (client) {
+                    clientModalTitle.textContent = `Редактирование: ${client.childName}`;
+                    clientIdInput.value = client.id;
+                    clientIdDisplay.textContent = client.id;
+                    document.getElementById('parent-name').value = client.parentName;
+                    document.getElementById('child-name').value = client.childName;
+                    document.getElementById('phone').value = client.phone;
+                    document.getElementById('dob').value = client.dob;
+                    document.getElementById('social-link').value = client.socialLink;
+                    document.getElementById('source').value = client.source;
+                    document.getElementById('branch').value = client.branch;
+                    document.getElementById('interest').value = client.interest;
+                    document.getElementById('next-action-date').value = client.nextActionDate;
+                    document.getElementById('notes').value = client.notes;
+                    
+                    // ИЗМЕНЕНИЕ: Показать дату регистрации
+                    const regDateDisplay = document.getElementById('client-reg-date-display');
+                    if (client.registrationDate) {
+                        regDateDisplay.textContent = formatDate(client.registrationDate);
+                        regDateDisplay.parentElement.classList.remove('hidden');
+                    } else {
+                        regDateDisplay.parentElement.classList.add('hidden');
+                    }
+                    
+                    // Скрыть поле "Другой источник" при открытии
+                    document.getElementById('new-source-input-wrapper').classList.add('hidden');
+                    document.getElementById('new-source-input').value = '';
+
+                    deleteClientBtn.classList.remove('hidden');
+                    clientModal.classList.remove('hidden');
+                }
+                return; // Важно, чтобы не сработали другие клики
+            }
+
+            // 2. Кнопка ДР
+            const birthdayBtn = e.target.closest('#send-birthday-greeting-btn');
+            if (birthdayBtn) {
+                 openMessageModal(parseInt(birthdayBtn.dataset.clientId), 'birthday');
+                 return; // Выходим, чтобы не сработал другой обработчик
+            }
+            
+            // 3. Кнопки Этапов
+            const actionBtn = e.target.closest('.stage-action-btn');
+            if (actionBtn) {
+                const clientId = parseInt(actionBtn.dataset.clientId);
+                const action = actionBtn.dataset.action;
+                const client = clients.find(c => c.id === clientId);
+                if (!client) return;
+
+                if (action === 'book') {
+                    // Открываем модалку, а ПОТОМ меняем этап
+                    openMessageModal(clientId, 'book');
+                    client.stage = 'booked';
+                    // TODO: В реальном приложении - менять этап только после УСПЕШНОЙ отправки
+                } else if (action === 'trial') {
+                    // Открываем модалку, а ПОТОМ меняем этап
+                    openMessageModal(clientId, 'post-trial');
+                    client.stage = 'trial';
+                } else if (action === 'sold') {
+                    // Просто меняем этап, клиент пропадает из списка
+                    client.stage = 'sold';
+                    showCustomAlert(`Клиент ${client.childName} переведен в "Продано"!`);
+                }
+                
+                // ИЗМЕНЕНИЕ: Обновляем нужную страницу
+                const activePageId = document.querySelector('.page-content:not(.hidden)').id;
+                if (activePageId === 'home-page') {
+                    renderDashboard();
+                } else if (activePageId === 'all-clients-page') {
+                    renderAllClients(); // Обновляем таблицу
+                }
+                return; // Важно
+            }
+
+            // 4. Удаление из Настроек
+            const deleteBtn = e.target.closest('.delete-source-btn, .delete-interest-btn, .delete-branch-btn');
+            if (deleteBtn) {
+                const id = deleteBtn.dataset.id;
+                let message = '';
+
+                if (deleteBtn.classList.contains('delete-source-btn')) {
+                    mockSources = mockSources.filter(s => s.id !== id);
+                    message = 'Источник удален.';
+                }
+                if (deleteBtn.classList.contains('delete-interest-btn')) {
+                    mockInterests = mockInterests.filter(i => i.id !== id);
+                    message = 'Направление удалено.';
+                }
+                 if (deleteBtn.classList.contains('delete-branch-btn')) {
+                    mockBranches = mockBranches.filter(b => b.id !== id);
+                    message = 'Филиал удален.';
+                }
+                
+                showCustomAlert(message);
+                
+                // Re-render
+                renderSettingsLists();
+                populateSourceDropdowns(); // Обновляем дропдауны
+                populateHomeBranchSelector(); // ИЗМЕНЕНИЕ: Обновляем селектор на главной
+                // TODO: Обновить дропдауны филиалов и направлений
+            }
+        });
+
+
+        // Закрыть модальное окно клиента
+        closeClientModalBtn.addEventListener('click', () => {
+            clientModal.classList.add('hidden');
+        });
+
+        // Сохранить клиента
+        clientForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = clientIdInput.value ? parseInt(clientIdInput.value) : (clients.length > 0 ? Math.max(...clients.map(c => c.id)) : 100) + 1; // ИЗМЕНЕНИЕ: Безопасный ID
+            
+            const clientData = {
+                id: id,
+                parentName: document.getElementById('parent-name').value,
+                childName: document.getElementById('child-name').value,
+                phone: document.getElementById('phone').value,
+                dob: document.getElementById('dob').value,
+                socialLink: document.getElementById('social-link').value,
+                source: document.getElementById('source').value, // ИЗМЕНЕНИЕ: Упрощено
+                branch: document.getElementById('branch').value,
+                interest: document.getElementById('interest').value,
+                nextActionDate: document.getElementById('next-action-date').value,
+                notes: document.getElementById('notes').value,
+                // ИЗМЕНЕНИЕ: Устанавливаем дату регистрации, если новый
+                registrationDate: clientIdInput.value ? clients.find(c => c.id === id).registrationDate : getRealTodayDate(), // Preserve old date, or set new
+                stage: clientIdInput.value ? clients.find(c => c.id === id).stage : 'lead' // Сохраняем старый или 'lead'
+            };
+
+            const existingIndex = clients.findIndex(c => c.id === id);
+            if (existingIndex > -1) {
+                clients[existingIndex] = clientData; // Обновить
+            } else {
+                clients.push(clientData); // Добавить
+            }
+            
+            clientModal.classList.add('hidden');
+            // Обновить текущую страницу
+            const activePage = document.querySelector('.page-content:not(.hidden)').id;
+            showPage(activePage); 
+        });
+        
+        // --- ИЗМЕНЕНИЕ: Логика для кнопки "+" и добавления нового источника ---
+        document.getElementById('open-new-source-input')?.addEventListener('click', () => {
+            const wrapper = document.getElementById('new-source-input-wrapper');
+            wrapper.classList.toggle('hidden');
+        });
+
+        document.getElementById('add-new-source-btn')?.addEventListener('click', () => {
+            const inputField = document.getElementById('new-source-input');
+            const newSourceName = inputField.value.trim();
+            if (!newSourceName) return;
+
+            const newSourceId = newSourceName.toLowerCase().replace(/[^a-z0-9а-я]/g, ''); // Простой ID
+            
+            // Проверка на дубликат
+            if (mockSources.find(s => s.id === newSourceId)) {
+                showCustomAlert('Этот источник уже существует');
+                return;
+            }
+
+            // 1. Добавляем в глобальный массив
+            const newSource = { id: newSourceId, name: newSourceName };
+            mockSources.push(newSource);
+
+            // 2. Обновляем ВСЕ выпадающие списки и ВЫБИРАЕМ новый
+            populateSourceDropdowns(newSourceId);
+
+            // 3. Обновляем список в Настройках (если мы там)
+            renderSettingsLists(); 
+
+            // 4. Прячем инпут и очищаем
+            document.getElementById('new-source-input-wrapper').classList.add('hidden');
+            inputField.value = '';
+
+            showCustomAlert(`Источник "${newSourceName}" добавлен!`);
+        });
+
+
+        // --- Логика Шаблонов ---
+        
+        // Загрузка шаблонов в Настройки
+        function loadTemplates() {
+            document.getElementById('template-birthday').value = templates.birthday;
+            document.getElementById('template-booking').value = templates.booking;
+            document.getElementById('template-post-trial').value = templates.postTrial;
+        }
+
+        // Сохранение шаблонов
+        document.getElementById('save-templates-btn')?.addEventListener('click', () => {
+            templates.birthday = document.getElementById('template-birthday').value;
+            templates.booking = document.getElementById('template-booking').value;
+            templates.postTrial = document.getElementById('template-post-trial').value;
+            // Используем кастомное уведомление вместо alert()
+            showCustomAlert('Шаблоны сохранены!');
+        });
+
+        // --- Логика Настроек (Формы добавления) ---
+        
+        // Добавить Филиал
+        document.getElementById('add-branch-form')?.addEventListener('submit', (e) => {
+            e.preventDefault(); 
+            const branchName = document.getElementById('new-branch-name').value;
+            const branchAddress = document.getElementById('new-branch-address').value;
+            if (branchName && branchAddress) {
+                const newBranchId = branchName.toLowerCase().replace(/[^a-z0-9]/g, ''); 
+                
+                mockBranches.push({ id: newBranchId, name: branchName, address: branchAddress });
+                console.log("New Branch:", newBranchId, branchName, branchAddress);
+                
+                showCustomAlert(`Филиал "${branchName}" добавлен!`);
+                document.getElementById('new-branch-name').value = '';
+                document.getElementById('new-branch-address').value = '';
+                renderSettingsLists(); // Обновляем список
+                populateHomeBranchSelector(); // ИЗМЕНЕНИЕ: Обновляем селектор на главной
+                // TODO: Обновить дропдауны филиалов
+            }
+        });
+
+        // Добавить Направление
+        document.getElementById('add-interest-form')?.addEventListener('submit', (e) => {
+            e.preventDefault(); 
+            const interestName = document.getElementById('new-interest-name').value;
+            if (interestName) {
+                const newInterestId = interestName.toLowerCase().replace(/[^a-z0-9]/g, '');
+                mockInterests.push({ id: newInterestId, name: interestName });
+                console.log("New Interest:", interestName);
+
+                showCustomAlert(`Направление "${interestName}" добавлено!`);
+                document.getElementById('new-interest-name').value = '';
+                renderSettingsLists(); // Обновляем список
+                // TODO: Обновить дропдауны направлений
+            }
+        });
+
+        // Добавить Источник
+        document.getElementById('add-source-form')?.addEventListener('submit', (e) => {
+            e.preventDefault(); 
+            const sourceName = document.getElementById('new-source-name').value;
+            if (sourceName) {
+                const newSourceId = sourceName.toLowerCase().replace(/[^a-z0-9а-я]/g, '');
+                
+                if (mockSources.find(s => s.id === newSourceId)) {
+                    showCustomAlert('Этот источник уже существует');
+                    return;
+                }
+
+                mockSources.push({ id: newSourceId, name: sourceName });
+                console.log("New Source:", sourceName);
+                
+                showCustomAlert(`Источник "${sourceName}" добавлен!`);
+                document.getElementById('new-source-name').value = '';
+                renderSettingsLists(); // Обновляем список
+                populateSourceDropdowns(); // Обновляем дропдауны
+            }
+        });
+        
+        // Открытие модального окна с шаблоном
+        function openMessageModal(clientId, templateType) {
+            const client = clients.find(c => c.id === clientId);
+            if (!client) return;
+            
+            let content = '';
+            let title = '';
+            
+            switch (templateType) {
+                case 'birthday':
+                    title = `Поздравить ${client.childName} с ДР`;
+                    content = templates.birthday
+                        .replace('{parentName}', client.parentName)
+                        .replace('{childName}', client.childName);
+                    break;
+                case 'book':
+                    title = `Записать ${client.childName} на пробное`;
+                    content = templates.booking
+                        .replace('{parentName}', client.parentName)
+                        .replace('{childName}', client.childName)
+                        .replace('{interest}', client.interest)
+                        .replace('{trialDate}', 'ДАТА') // Заглушки
+                        .replace('{trialTime}', 'ВРЕМЯ')
+                        .replace('{branchAddress}', branchAddresses[client.branch] || 'АДРЕС');
+                    break;
+                case 'post-trial':
+                    title = `Спросить ${client.parentName} после пробного`;
+                    content = templates.postTrial
+                        .replace('{parentName}', client.parentName)
+                        .replace('{childName}', client.childName);
+                    break;
+                // ... другие шаблоны
+            }
+            
+            messageModalTitle.textContent = title;
+            messageModalContent.value = content;
+            sendWhatsAppBtn.dataset.phone = client.phone;
+            messageModal.classList.remove('hidden');
+        }
+        
+        // Закрыть модальное окно сообщения
+        closeMessageModalBtn.addEventListener('click', () => {
+             messageModal.classList.add('hidden');
+        });
+        
+        // Отправка в WhatsApp
+        sendWhatsAppBtn.addEventListener('click', () => {
+            const phone = sendWhatsAppBtn.dataset.phone.replace(/[^0-9]/g, '');
+            const text = encodeURIComponent(messageModalContent.value);
+            window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
+            messageModal.classList.add('hidden');
+        });
+
+        // ИЗМЕНЕНИЕ: Обработчик для нового селектора филиалов
+        homeBranchSelector?.addEventListener('change', (e) => {
+            currentBranch = e.target.value;
+            // Просто обновляем дашборд. 
+            // Текст в `current-branch-display-text` не нужен, т.к. админ не видит этот селектор
+            renderDashboard();
+        });
+
+        // --- Кастомный Alert ---
+        // (Вместо window.alert())
+        function showCustomAlert(message) {
+            // Создаем .toast-container, если его нет
+            let container = document.getElementById('toast-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'toast-container';
+                container.className = 'fixed top-5 right-5 z-[100] flex flex-col items-end gap-3';
+                document.body.appendChild(container);
+            }
+
+            // Создаем сам alert
+            const toast = document.createElement('div');
+            toast.className = 'bg-brand-teal text-brand-navy font-semibold p-4 rounded-xl shadow-lg animate-fade-in-right';
+            toast.textContent = message;
+
+            // Добавляем анимацию
+            const style = document.createElement('style');
+            style.innerHTML = `
+                @keyframes fade-in-right {
+                    from { opacity: 0; transform: translateX(20px); }
+                    to { opacity: 1; transform: translateX(0); }
+                }
+                .animate-fade-in-right {
+                    animation: fade-in-right 0.3s ease-out;
+                }
+            `;
+            document.head.appendChild(style);
+
+            container.appendChild(toast);
+
+            // Удаляем через 3 секунды
+            setTimeout(() => {
+                toast.remove();
+                if (container.children.length === 0) {
+                     container.remove();
+                }
+                style.remove(); // Очищаем стиль
+            }, 3000);
+        }
+
+
+        // --- Инициализация ---
+        window.addEventListener('load', () => {
+            // Проверяем сохраненную тему
+            if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                setAppTheme('dark');
+            } else {
+                setAppTheme('light');
+            }
+
+            // ИЗМЕНЕНИЕ: Заполняем дропдауны при загрузке
+            populateSourceDropdowns();
+            populateHomeBranchSelector(); // ИЗМЕНЕНИЕ: Заполняем селектор филиалов
+
+            // ИЗМЕНЕНИЕ: Инициализируем сортировку
+            initializeSortableHeaders();
+            updateSortIcons(); // Установить иконку по умолчанию
+        });
+
+    </script>
+</body>
+</html>
